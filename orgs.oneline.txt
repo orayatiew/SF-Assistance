@@ -1,0 +1,1 @@
+[{"alias":"prod","label":"Production / Developer Edition","loginUrl":"https://login.salesforce.com","clientId":"ใส่ Consumer Key ของ org นี้","clientSecret":"ใส่ Consumer Secret ของ org นี้"},{"alias":"test","label":"Sandbox (ทดสอบ)","loginUrl":"https://test.salesforce.com","clientId":"ใส่ Consumer Key ของ Sandbox","clientSecret":"ใส่ Consumer Secret ของ Sandbox"}]
