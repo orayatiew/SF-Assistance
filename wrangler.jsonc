@@ -1,0 +1,10 @@
+{
+  "name": "sf-assistance",
+  "main": "server.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // ไม่ให้ wrangler deploy ลบตัวแปรที่ตั้งไว้ใน Dashboard
+  "keep_vars": true,
+  // ไฟล์หน้าเว็บ (index.html) ให้ Cloudflare เสิร์ฟเอง ส่วน /api/* วิ่งเข้า server.js
+  "assets": { "directory": "./public" }
+}
