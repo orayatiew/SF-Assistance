@@ -1,0 +1,16 @@
+[
+  {
+    "alias": "prod",
+    "label": "Production",
+    "loginUrl": "https://login.salesforce.com",
+    "clientId": "Consumer Key จาก Connected App",
+    "clientSecret": "Consumer Secret จาก Connected App"
+  },
+  {
+    "alias": "uat",
+    "label": "UAT (Sandbox)",
+    "loginUrl": "https://test.salesforce.com",
+    "clientId": "Consumer Key ของ UAT",
+    "clientSecret": "Consumer Secret ของ UAT"
+  }
+]
