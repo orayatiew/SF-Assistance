@@ -1,8 +1,8 @@
 {
-  "name": "sf-code-chat",
-  "main": "worker.js",
+  "name": "sf-assistance",
+  "main": "server.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  // ไฟล์หน้าเว็บ (index.html) ให้ Cloudflare เสิร์ฟเอง
+  // ไฟล์หน้าเว็บ (index.html) ให้ Cloudflare เสิร์ฟเอง ส่วน /api/* วิ่งเข้า server.js
   "assets": { "directory": "./public" }
 }
