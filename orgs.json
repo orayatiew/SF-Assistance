@@ -3,14 +3,7 @@
     "alias": "prod",
     "label": "Production",
     "loginUrl": "https://login.salesforce.com",
-    "clientId": "Consumer Key จาก Connected App",
-    "clientSecret": "Consumer Secret จาก Connected App"
-  },
-  {
-    "alias": "uat",
-    "label": "UAT (Sandbox)",
-    "loginUrl": "https://test.salesforce.com",
-    "clientId": "Consumer Key ของ UAT",
-    "clientSecret": "Consumer Secret ของ UAT"
+    "clientId": "3MVG9NquH_V0WE8FU.OHqM9jb0AncUw2tMHeu6ZHNPbT64F8t0yWyNcElJWDti.VBMN_nCJvdB5iWw0rxBhLq",
+    "clientSecret": "65015F885CD6BED0B66EBFA33A87F3009DFBC29C0B46D39B623D55481809DFE8"
   }
 ]
