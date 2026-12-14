@@ -1,5 +1,4 @@
-import 'dotenv/config';
-import express from 'express';
+import { Hono } from 'hono';
 import { readFileSync } from 'node:fs';
 import Anthropic from '@anthropic-ai/sdk';
 
@@ -122,36 +121,37 @@ const SYSTEM = `คุณเป็นผู้ช่วยวิเคราะ�
 - ระบุชื่อ Class/Trigger/Flow/Rule และเลขบรรทัดที่เกี่ยวข้องทุกครั้ง
 - ตอบด้วยภาษาเดียวกับผู้ใช้ กระชับ และบอกว่าส่วนไหนเป็นข้อสันนิษฐาน`;
 
-// ---------- Server ----------
-const app = express();
-// ป้องกันหน้าเว็บด้วย Basic Auth (ตั้ง APP_USER / APP_PASSWORD ใน .env)
-app.use((req, res, next) => {
+// ---------- Server (Hono: ใช้ได้ทั้ง Cloudflare Workers และ Node) ----------
+const app = new Hono();
+
+// ป้องกัน API ด้วย Basic Auth (ตั้ง APP_USER / APP_PASSWORD) — บน Cloudflare แนะนำใช้ Access แทน
+app.use('/api/*', async (c, next) => {
   const { APP_USER: u, APP_PASSWORD: p } = process.env;
   if (!u || !p) return next();
-  const [user, ...pw] = Buffer.from((req.headers.authorization || '').slice(6), 'base64').toString().split(':');
+  let user = '', pw = [];
+  try { [user, ...pw] = atob((c.req.header('authorization') || '').slice(6)).split(':'); } catch {}
   if (user === u && pw.join(':') === p) return next();
-  res.set('WWW-Authenticate', 'Basic realm="SF Code Chat"').status(401).send('Login required');
-});
-app.use(express.json({ limit: '1mb' }));
-app.use(express.static('public'));
-
-app.get('/api/orgs', async (_, res) => {
-  try { res.json(await listOrgs()); } catch (e) { res.status(500).json({ error: e.message }); }
+  return c.text('Login required', 401, { 'WWW-Authenticate': 'Basic realm="SF Code Chat"' });
 });
 
-app.post('/api/chat', async (req, res) => {
-  const { org, messages } = req.body;
+app.get('/api/orgs', async c => {
+  try { return c.json(await listOrgs()); } catch (e) { return c.json({ error: e.message }, 500); }
+});
+
+app.post('/api/chat', async c => {
+  const { org, messages } = await c.req.json();
   const trace = [];
   try {
     const msgs = [...messages];
     const defs = Object.entries(tools).map(([name, t]) => ({ name, description: t.description, input_schema: t.input_schema }));
     for (let i = 0; i < 12; i++) {
       const r = await anthropic().messages.create({
-        model: process.env.MODEL || 'claude-sonnet-5-5', max_tokens: 4000, system: `${SYSTEM}\nOrg ปัจจุบัน: ${org}`, tools: defs, messages: msgs
+        model: process.env.MODEL || 'claude-sonnet-5-5', max_tokens: 4000,
+        system: `${SYSTEM}\nOrg ปัจจุบัน: ${org}`, tools: defs, messages: msgs
       });
       msgs.push({ role: 'assistant', content: r.content });
       const uses = r.content.filter(b => b.type === 'tool_use');
-      if (!uses.length) return res.json({ text: r.content.filter(b => b.type === 'text').map(b => b.text).join('\n'), trace });
+      if (!uses.length) return c.json({ text: r.content.filter(b => b.type === 'text').map(b => b.text).join('\n'), trace });
       const results = [];
       for (const u of uses) {
         let out;
@@ -162,8 +162,8 @@ app.post('/api/chat', async (req, res) => {
       }
       msgs.push({ role: 'user', content: results });
     }
-    res.json({ text: 'ค้นหาหลายรอบแล้วยังสรุปไม่ได้ ลองระบุชื่อ object หรือ keyword ให้ชัดขึ้น', trace });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+    return c.json({ text: 'ค้นหาหลายรอบแล้วยังสรุปไม่ได้ ลองระบุชื่อ object หรือ keyword ให้ชัดขึ้น', trace });
+  } catch (e) { return c.json({ error: e.message }, 500); }
 });
 
-app.listen(process.env.PORT || 3000, () => console.log(`http://localhost:${process.env.PORT || 3000}`));
+export default app;
